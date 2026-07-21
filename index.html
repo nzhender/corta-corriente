@@ -729,8 +729,8 @@
         </div>
         <div>
           <label for="vehiclePlate">Patente</label>
-          <input type="text" id="vehiclePlate" class="plate" placeholder="Ej: VRXT53 / AA123BB" maxlength="8" style="margin-top:4px;" />
-          <div class="hint" id="vehiclePlateHint" style="margin-top:6px;">Acepta formatos AR, CL, UY, BR, PY y similares</div>
+          <input type="text" id="vehiclePlate" class="plate" placeholder="Ej: VRXT53 / AA123BB / VIN" maxlength="17" style="margin-top:4px;" />
+          <div class="hint" id="vehiclePlateHint" style="margin-top:6px;">Acepta patentes LATAM y VIN (número de chasis, 17 caracteres)</div>
         </div>
         <div>
           <label for="vehicleImei">IMEI del GPS</label>
@@ -787,15 +787,89 @@
     /^[A-Z]{3}\d[A-Z]\d{2}$/, /^[A-Z]{4}\d{3}$/,
   ];
   const GENERIC = /^(?=.*[A-Z])(?=.*\d)[A-Z0-9]{5,8}$/;
-  const isValidPlate = (p) => PLATE_FORMATS.some(r => r.test(p)) || GENERIC.test(p);
+  // VIN (número de chasis): 17 caracteres alfanuméricos, sin I/O/Q
+  const VIN_FORMAT = /^[A-HJ-NPR-Z0-9]{17}$/;
+  const isValidPlate = (p) => PLATE_FORMATS.some(r => r.test(p)) || GENERIC.test(p) || VIN_FORMAT.test(p);
   const isValidImei  = (i) => /^\d{14,17}$/.test(i);
+
+  // ============ DEFAULT FLEET (pre-cargada la primera vez) ============
+  const DEFAULT_FLEET = [
+    { plate: 'JWZZ11', imei: '866314060270939' },
+    { plate: 'TWLW31', imei: '866314060317573' },
+    { plate: 'TYTP59', imei: '866314060207915' },
+    { plate: 'KBLV36', imei: '868589060357699' },
+    { plate: 'PRFR89', imei: '866314061260954' },
+    { plate: 'TPRB35', imei: '866314060361779' },
+    { plate: 'TYTP63', imei: '863457052176706' },
+    { plate: 'VDXZ57', imei: '866314061243190' },
+    { plate: 'VFHP28', imei: '866314061271126' },
+    { plate: 'VHBL56', imei: '866314061235840' },
+    { plate: 'VHPV24', imei: '866314061765028' },
+    { plate: 'SLTZ45', imei: '866314061823173' },
+    { plate: 'VJLK82', imei: '866314061854640' },
+    { plate: 'VDHK58', imei: '866314061832505' },
+    { plate: 'VJLK57', imei: '866314061222673' },
+    { plate: 'VDHK57', imei: '866314061214365' },
+    { plate: 'VJLK49', imei: '866314061844302' },
+    { plate: 'VDHK56', imei: '866314061855704' },
+    { plate: 'VDHK55', imei: '866314061265904' },
+    { plate: 'VDHK54', imei: '866314061847487' },
+    { plate: 'VBJF13', imei: '866314061248611' },
+    { plate: 'VJLK65', imei: '866314061223408' },
+    { plate: 'VDHK65', imei: '866314061817092' },
+    { plate: 'VDHK66', imei: '866314061756241' },
+    { plate: 'VJLK62', imei: '866314061329676' },
+    { plate: 'VJLK78', imei: '866314061243182' },
+    { plate: 'VJXH60', imei: '866314061273254' },
+    { plate: 'VJXH53', imei: '866314061765259' },
+    { plate: 'VJKT67', imei: '866314061262943' },
+    { plate: 'VJKT48', imei: '866314061223960' },
+    { plate: 'VGDY26', imei: '866314061222541' },
+    { plate: 'VGDY22', imei: '866314061860068' },
+    { plate: 'VGDY28', imei: '866314061755318' },
+    { plate: 'VGDY27', imei: '866314061792006' },
+    { plate: 'VGDY25', imei: '863238070326048' },
+    { plate: 'VGDY23', imei: '866314061829279' },
+    { plate: 'VGDY21', imei: '866314061815930' },
+    { plate: 'VGDY24', imei: '866314061770598' },
+    { plate: 'SKZG47', imei: '866314061249650' },
+    { plate: 'VJPP58', imei: '866314062207921' },
+    { plate: 'VJPP57', imei: '866314062223118' },
+    { plate: 'VJPP45', imei: '866314061979843' },
+    { plate: 'VJPP54', imei: '866314061971121' },
+    { plate: 'VJPP47', imei: '866314062190655' },
+    { plate: 'VJPP59', imei: '866314062200637' },
+    { plate: 'VJPP44', imei: '866314061999767' },
+    { plate: 'VJPP46', imei: '866314061977706' },
+    { plate: 'VJPP43', imei: '866314061973846' },
+    { plate: 'VJPP56', imei: '866314062177645' },
+    { plate: 'VGFD14', imei: '866314061991079' },
+    { plate: 'VRBW84', imei: '866314061966485' },
+    { plate: 'VJPP77', imei: '866314062201437' },
+    { plate: 'VJPP78', imei: '864002070809174' },
+    { plate: 'VJPP76', imei: '864002070896577' },
+    { plate: 'WF0EXXTT7TTR10146', imei: '864002070922373' },
+    { plate: '8AC907645TE278295', imei: '864002070837027' },
+    { plate: 'W1T964016T0824686', imei: '864002070835542' },
+    { plate: '3ALHG3DV2TDWS8566', imei: '864002070897484' },
+    { plate: '3ALHG3DV6TDWS8568', imei: '864002070883534' },
+    { plate: '3ALHG3DV4TDWS8567', imei: '864002070865697' },
+    { plate: '3ALKCYFE9TDWS4140', imei: '864002070883930' },
+  ].map(v => ({ plate: v.plate, alias: v.plate, imei: v.imei, active: false, updated: null }));
 
   // ============ STORAGE ============
   const load = (k, def) => { try { return JSON.parse(localStorage.getItem(k)) ?? def; } catch { return def; } };
   const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
   const remove = (k) => localStorage.removeItem(k);
 
-  let fleet   = load(K_FLEET, []);
+  // Si localStorage no tiene flota cargada (primera vez o dispositivo nuevo),
+  // usamos la flota por defecto. Si el usuario ya editó/borró vehículos,
+  // esos cambios se respetan.
+  const _storedFleet = localStorage.getItem(K_FLEET);
+  let fleet = _storedFleet === null
+    ? [...DEFAULT_FLEET]
+    : load(K_FLEET, []);
+  if (_storedFleet === null) save(K_FLEET, fleet);
   let history = load(K_HISTORY, []);
   let config  = Object.assign({}, DEFAULT_CONFIG, load(K_CONFIG, {}));
   let auth    = load(K_AUTH, null);
@@ -1296,13 +1370,13 @@
     const p = e.target.value;
     plateInput.classList.remove('invalid');
     if (p.length === 0) {
-      plateHint.textContent = 'Acepta formatos AR, CL, UY, BR, PY y similares';
+      plateHint.textContent = 'Acepta patentes LATAM y VIN (número de chasis)';
       plateHint.className = 'hint';
     } else if (isValidPlate(p)) {
       plateHint.textContent = 'Patente válida';
       plateHint.className = 'hint ok';
     } else {
-      plateHint.textContent = 'Debe tener entre 5 y 8 caracteres, con letras y números';
+      plateHint.textContent = 'Debe tener 5-8 caracteres (patente) o 17 (VIN), con letras y números';
       plateHint.className = 'hint error';
       plateInput.classList.add('invalid');
     }
@@ -1330,7 +1404,7 @@
     document.getElementById('vehicleModalTitle').textContent = 'Agregar vehículo';
     aliasInput.value = ''; plateInput.value = ''; imeiInput.value = '';
     plateInput.disabled = false;
-    plateHint.textContent = 'Acepta formatos AR, CL, UY, BR, PY y similares';
+    plateHint.textContent = 'Acepta patentes LATAM y VIN (número de chasis)';
     plateHint.className = 'hint';
     imeiHint.textContent = '15 dígitos (algunos equipos: 14 a 17). Clave para enviar comandos.';
     imeiHint.className = 'hint';
